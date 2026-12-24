@@ -1,5 +1,5 @@
-title: "Ableton .ablbundle / Song.abl format"
-description: "Empirical specification of Ableton Move/Note .ablbundle and Song.abl documents, verified against Ableton Live 12.4.17 Lite."
+title: "Ableton .ablbundle / Song.abl format specification"
+description: "Reference for the Ableton Move/Note .ablbundle container and Song.abl document (Live 12.4.17)."
 theme: jekyll-theme-primer
 markdown: kramdown
 kramdown:
