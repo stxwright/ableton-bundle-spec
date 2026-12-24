@@ -5,6 +5,7 @@ permalink: /spec/
 description: Empirical specification of Ableton Move/Note .ablbundle / Song.abl documents, verified against Live 12.4.17 Lite
 ---
 
+{% raw %}
 # Ableton `.ablbundle` / `Song.abl` format specification
 
 Status: empirical specification, verified against **Ableton Live 12.4.17 Lite** (Windows, build
@@ -833,3 +834,5 @@ Still open / not verifiable locally:
     schemas) have not been swept parameter-by-parameter the way drift was (section 8.5); their
     type tables come from the schemas and spot checks. Integer-parameter behaviour was tested
     for all int-default parameters of the 16 reference templates.
+
+{% endraw %}
