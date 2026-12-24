@@ -1,0 +1,10 @@
+title: "Ableton .ablbundle / Song.abl format"
+description: "Empirical specification of Ableton Move/Note .ablbundle and Song.abl documents, verified against Ableton Live 12.4.17 Lite."
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+exclude:
+  - README.md
