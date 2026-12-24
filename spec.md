@@ -610,7 +610,8 @@ unless noted). Rules used only by the Move/Note/Cloud schema are in section 9.
 
 ### 8.4 Instruments and effects catalogue
 
-Default parameter counts per device kind:
+Default parameter counts per device kind (the full parameter list of every kind is in
+Appendix A; `drift` is described in 8.5):
 
 | kind | role | params | notes |
 |---|---|---|---|
@@ -835,5 +836,749 @@ The unpack-stage messages in sections 1.1-1.3 (`No document found in bundle`,
 | dialog *This Set contains features that are limited or unavailable…* | Wavetable or Echo present in Live Lite; `Continue` loads with the device present |
 | dialog *"Changes will be lost. Proceed?"* | shown when switching Sets in some states; OK proceeds |
 | **crash** (no exception; Live exits with `EXCEPTION_ACCESS_VIOLATION`) | `tempo <= 0`; envelope with missing or empty `breakpoints`; envelope `parameterId` naming a parameter on a **different track** |
+
+---
+
+## Appendix A: Device parameter reference
+
+Every parameter of every device kind that can appear in `Song.abl`, with its type, default value,
+range (or options) and the Live API name where Live exposes one. The `drift` instrument is
+described in section 8.5; this appendix covers the other kinds.
+
+Notes on the columns:
+
+* **Parameter** is the key in `parameters` in `Song.abl` (the same name as the device's XML
+  element in a saved Live Set). Partial parameter maps are valid: omitted parameters keep the
+  default shown here.
+* **Type** is `bool` (`true`/`false`), `number` (`(int)` = integer-valued, fractional numbers are
+  rejected, section 8.2), `enum` (a JSON string; the accepted strings are listed), or `string`.
+* **Default** is the value of a freshly loaded device in `Song.abl` notation. For enums the
+  index of the default value is shown in brackets; `Song.abl` writes the option string.
+* **Range / options**: for numbers the range in Live's internal units from the device's
+  `MidiControllerRange` (`min .. max`; Hz, seconds, semitones, dB, linear gain 0 dB = 1.0, ...).
+  For enums the option strings in **Live's internal index order**: a saved Live Set stores the
+  index, `Song.abl` the string (an unknown string is accepted and falls back to a default
+  choice).
+* **Live name** is the parameter name reported by Live's remote-script API; `-` means the
+  parameter is written by `Song.abl` (and stored in a Live Set) but not exposed through the API.
+* Ranges marked as defaults for `melodicSampler` come from its Song-side parameter schema (the
+  instrument is Live's Simpler, whose XML layout differs from its `Song.abl` parameter names).
+* A few kinds store additional internal parameters in a saved Live Set that `Song.abl` does not
+  write; they are listed under each kind ("also stored in `.als`").
+
+
+### `wavetable` (Wavetable, 101 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `HiQ` | bool | `false` | `false` / `true` | - |
+| `MonoPoly` | enum | `Mono` (0) | 0 Mono, 1 Poly | - |
+| `PolyVoices` | enum | `4` (1) | 0 2, 1 4 | - |
+| `Voice_Filter1_CircuitBpNoMo` | enum | `Clean` (0) | 0 Clean | - |
+| `Voice_Filter1_CircuitLpHp` | enum | `Clean` (0) | 0 Clean | - |
+| `Voice_Filter1_Drive` | number | `0` | 0 .. 17.8125 | `Flt 1 Drive` |
+| `Voice_Filter1_Frequency` | number | `20000` | 10 .. 20480 | `Flt 1 Freq` |
+| `Voice_Filter1_Morph` | number | `0` | 0 .. 1 | `Flt 1 Morph` |
+| `Voice_Filter1_On` | bool | `true` | `false` / `true` | `Flt 1 On` |
+| `Voice_Filter1_Resonance` | number | `0` | 0 .. 1 | `Flt 1 Res` |
+| `Voice_Filter1_Slope` | enum | `12` (0) | 0 12, 1 24 | `Flt 1 Slope` |
+| `Voice_Filter1_Type` | enum | `Lowpass` (0) | 0 Lowpass, 1 Highpass, 2 Bandpass, 3 Notch, 4 Morph | `Flt 1 Type` |
+| `Voice_Filter2_CircuitBpNoMo` | enum | `Clean` (0) | 0 Clean, 1 OSR | `Flt 2 BP/NO/MO` |
+| `Voice_Filter2_CircuitLpHp` | enum | `Clean` (0) | 0 Clean, 1 OSR, 2 MS2, 3 SMP, 4 PRD | `Flt 2 LP/HP` |
+| `Voice_Filter2_Drive` | number | `0` | 0 .. 24 | `Flt 2 Drive` |
+| `Voice_Filter2_Frequency` | number | `20.00052` | 10 .. 20480 | `Flt 2 Freq` |
+| `Voice_Filter2_Morph` | number | `0` | 0 .. 1 | `Flt 2 Morph` |
+| `Voice_Filter2_On` | bool | `false` | `false` / `true` | `Flt 2 On` |
+| `Voice_Filter2_Resonance` | number | `0` | 0 .. 1 | `Flt 2 Res` |
+| `Voice_Filter2_Slope` | enum | `12` (0) | 0 12, 1 24 | `Flt 2 Slope` |
+| `Voice_Filter2_Type` | enum | `Highpass` (1) | 0 Lowpass, 1 Highpass, 2 Bandpass, 3 Notch, 4 Morph | `Flt 2 Type` |
+| `Voice_Global_FilterRouting` | enum | `Serial` (1) | 0 Parallel, 1 Serial, 2 Split | - |
+| `Voice_Global_Glide` | number | `9.655952e-05` | 0 .. 3.149017 | `Glide` |
+| `Voice_Global_Transpose` | number (int) | `12` | -48 .. 24 | `Transpose` |
+| `Voice_Modulators_Amount` | number | `0.96` | 0.07874 .. 2 | `Global Mod Amount` |
+| `Voice_Modulators_AmpEnvelope_LoopMode` | enum | `None` (0) | 0 None, 1 Trigger, 2 Loop | `Amp Loop Mode` |
+| `Voice_Modulators_AmpEnvelope_Slopes_Attack` | number | `0` | -1 .. 0.821138 | `Amp A Slope` |
+| `Voice_Modulators_AmpEnvelope_Slopes_Decay` | number | `1` | -0.162162 .. 1 | `Amp D Slope` |
+| `Voice_Modulators_AmpEnvelope_Slopes_Release` | number | `0.5` | -0.269231 .. 1 | `Amp R Slope` |
+| `Voice_Modulators_AmpEnvelope_Sustain` | number | `0.4726562` | 0 .. 1 | `Amp Sustain` |
+| `Voice_Modulators_AmpEnvelope_Times_Attack` | number | `0.001139224` | 0 .. 20 | `Amp Attack` |
+| `Voice_Modulators_AmpEnvelope_Times_Decay` | number | `2.003608` | 0 .. 20 | `Amp Decay` |
+| `Voice_Modulators_AmpEnvelope_Times_Release` | number | `0.2120198` | 0 .. 20 | `Amp Release` |
+| `Voice_Modulators_Envelope2_LoopMode` | enum | `None` (0) | 0 None, 1 Trigger, 2 Loop | `Env 2 Loop Mode` |
+| `Voice_Modulators_Envelope2_Slopes_Attack` | number | `0` | -1 .. 1 | `Env 2 A Slope` |
+| `Voice_Modulators_Envelope2_Slopes_Decay` | number | `0.8153846` | -0.6 .. 1 | `Env 2 D Slope` |
+| `Voice_Modulators_Envelope2_Slopes_Release` | number | `0.5` | -1 .. 0.692308 | `Env 2 R Slope` |
+| `Voice_Modulators_Envelope2_Times_Attack` | number | `4.656613e-05` | 0 .. 20 | `Env 2 Attack` |
+| `Voice_Modulators_Envelope2_Times_Decay` | number | `0.03554481` | 0 .. 20 | `Env 2 Decay` |
+| `Voice_Modulators_Envelope2_Times_Release` | number | `0.6` | 0 .. 20 | `Env 2 Release` |
+| `Voice_Modulators_Envelope2_Values_Final` | number | `0` | 0 .. 1 | `Env 2 Final` |
+| `Voice_Modulators_Envelope2_Values_Initial` | number | `0.984375` | 0 .. 1 | `Env 2 Initial` |
+| `Voice_Modulators_Envelope2_Values_Peak` | number | `1` | 0 .. 1 | `Env 2 Peak` |
+| `Voice_Modulators_Envelope2_Values_Sustain` | number | `0.5` | 0 .. 1 | `Env 2 Sustain` |
+| `Voice_Modulators_Envelope3_LoopMode` | enum | `None` (0) | 0 None, 1 Trigger, 2 Loop | `Env 3 Loop Mode` |
+| `Voice_Modulators_Envelope3_Slopes_Attack` | number | `0` | -1 .. 1 | `Env 3 A Slope` |
+| `Voice_Modulators_Envelope3_Slopes_Decay` | number | `0.9076923` | -0.859375 .. 1 | `Env 3 D Slope` |
+| `Voice_Modulators_Envelope3_Slopes_Release` | number | `0.5` | -0.75 .. 1 | `Env 3 R Slope` |
+| `Voice_Modulators_Envelope3_Times_Attack` | number | `0.001` | 0 .. 20 | `Env 3 Attack` |
+| `Voice_Modulators_Envelope3_Times_Decay` | number | `1.502763` | 0 .. 20 | `Env 3 Decay` |
+| `Voice_Modulators_Envelope3_Times_Release` | number | `0.6` | 0 .. 20 | `Env 3 Release` |
+| `Voice_Modulators_Envelope3_Values_Final` | number | `0` | 0 .. 1 | `Env 3 Final` |
+| `Voice_Modulators_Envelope3_Values_Initial` | number | `0` | 0 .. 1 | `Env 3 Initial` |
+| `Voice_Modulators_Envelope3_Values_Peak` | number | `1` | 0 .. 1 | `Env 3 Peak` |
+| `Voice_Modulators_Envelope3_Values_Sustain` | number | `0.5` | 0 .. 1 | `Env 3 Sustain` |
+| `Voice_Modulators_Lfo1_Retrigger` | bool | `true` | `false` / `true` | `LFO 1 Retrig On` |
+| `Voice_Modulators_Lfo1_Shape_Amount` | number | `0.859375` | 0 .. 1 | `LFO 1 Amount` |
+| `Voice_Modulators_Lfo1_Shape_PhaseOffset` | number | `0` | 0 .. 360 | `LFO 1 Offset` |
+| `Voice_Modulators_Lfo1_Shape_Shaping` | number | `0` | -1 .. 1 | `LFO 1 Morph` |
+| `Voice_Modulators_Lfo1_Shape_Type` | enum | `Sine` (0) | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Rectangle, 4 Noise | `LFO 1 Wave` |
+| `Voice_Modulators_Lfo1_Time_AttackTime` | number | `0` | 0 .. 20 | `LFO 1 Attack` |
+| `Voice_Modulators_Lfo1_Time_Rate` | number | `0.01178754` | 0.01 .. 30 | `LFO 1 Freq` |
+| `Voice_Modulators_Lfo1_Time_Sync` | enum | `Free` (0) | 0 Free, 1 Tempo | `LFO 1 Sync` |
+| `Voice_Modulators_Lfo1_Time_SyncedRate` | number (int) | `15` | 0 .. 21 | `LFO 1 Synced` |
+| `Voice_Modulators_Lfo2_Retrigger` | bool | `true` | `false` / `true` | `LFO 2 Retrig On` |
+| `Voice_Modulators_Lfo2_Shape_Amount` | number | `0.96875` | 0 .. 1 | `LFO 2 Amount` |
+| `Voice_Modulators_Lfo2_Shape_PhaseOffset` | number | `0` | 0 .. 360 | `LFO 2 Offset` |
+| `Voice_Modulators_Lfo2_Shape_Shaping` | number | `0` | -1 .. 1 | `LFO 2 Morph` |
+| `Voice_Modulators_Lfo2_Shape_Type` | enum | `Sine` (0) | 0 Sine, 1 Triangle, 2 Sawtooth, 3 Rectangle, 4 Noise | `LFO 2 Wave` |
+| `Voice_Modulators_Lfo2_Time_AttackTime` | number | `0` | 0 .. 20 | `LFO 2 Attack` |
+| `Voice_Modulators_Lfo2_Time_Rate` | number | `0.1244027` | 0 .. 30 | `LFO 2 Freq` |
+| `Voice_Modulators_Lfo2_Time_Sync` | enum | `Free` (0) | 0 Free, 1 Tempo | `LFO 2 Sync` |
+| `Voice_Modulators_Lfo2_Time_SyncedRate` | number (int) | `15` | 0 .. 21 | `LFO 2 Synced` |
+| `Voice_Modulators_TimeScale` | number | `0.03125` | -1 .. 0.546875 | `Time` |
+| `Voice_Oscillator1_Effects_Effect1` | number | `0` | -1 .. 1 | `Osc 1 Effect 1` |
+| `Voice_Oscillator1_Effects_Effect2` | number | `0` | 0 .. 1 | `Osc 1 Effect 2` |
+| `Voice_Oscillator1_Effects_EffectMode` | enum | `Classic` (0) | 0 Classic, 1 Fm, 2 Modern, 3 None | - |
+| `Voice_Oscillator1_Gain` | number | `1` | 0 .. 2 | `Osc 1 Gain` |
+| `Voice_Oscillator1_On` | bool | `true` | `false` / `true` | `Osc 1 On` |
+| `Voice_Oscillator1_Pan` | number | `0` | -1 .. 1 | `Osc 1 Pan` |
+| `Voice_Oscillator1_Pitch_Detune` | number | `-0.0234375` | -0.5 .. 0.5 | `Osc 1 Detune` |
+| `Voice_Oscillator1_Pitch_Transpose` | number (int) | `-12` | -24 .. 24 | `Osc 1 Transp` |
+| `Voice_Oscillator1_Wavetables_WavePosition` | number | `0.6241135` | 0 .. 1 | `Osc 1 Pos` |
+| `Voice_Oscillator2_Effects_Effect1` | number | `0` | -1 .. 1 | `Osc 2 Effect 1` |
+| `Voice_Oscillator2_Effects_Effect2` | number | `0` | 0 .. 1 | `Osc 2 Effect 2` |
+| `Voice_Oscillator2_Effects_EffectMode` | enum | `Fm` (1) | 0 Classic, 1 Fm, 2 Modern, 3 None | - |
+| `Voice_Oscillator2_Gain` | number | `0.8571429` | 0 .. 2 | `Osc 2 Gain` |
+| `Voice_Oscillator2_On` | bool | `true` | `false` / `true` | `Osc 2 On` |
+| `Voice_Oscillator2_Pan` | number | `0` | -0.5625 .. 1 | `Osc 2 Pan` |
+| `Voice_Oscillator2_Pitch_Detune` | number | `0.0390625` | -0.5 .. 0.5 | `Osc 2 Detune` |
+| `Voice_Oscillator2_Pitch_Transpose` | number (int) | `-12` | -24 .. 24 | `Osc 2 Transp` |
+| `Voice_Oscillator2_Wavetables_WavePosition` | number | `0.3758865` | 0 .. 1 | `Osc 2 Pos` |
+| `Voice_SubOscillator_Gain` | number | `0.3359375` | 0 .. 2 | `Sub Gain` |
+| `Voice_SubOscillator_On` | bool | `true` | `false` / `true` | `Sub On` |
+| `Voice_SubOscillator_Tone` | number | `0.8515625` | 0 .. 1 | `Sub Tone` |
+| `Voice_SubOscillator_Transpose` | enum | `-2` (2) | 0 0, 1 -1, 2 -2 | `Sub Transpose` |
+| `Voice_Unison_Amount` | number | `0.3` | 0 .. 1 | `Unison Amount` |
+| `Voice_Unison_Mode` | enum | `Classic` (0) | 0 Classic, 1 Noise, 2 None | - |
+| `Voice_Unison_VoiceCount` | number (int) | `2` | 2 .. 8 | - |
+| `Volume` | number | `0.2511886` | 0.085572 .. 1 | `Volume` |
+
+Live API parameters not driven by any `Song.abl` parameter: `Flt 1 LP/HP`, `Flt 1 BP/NO/MO`.
+
+### `melodicSampler` (Simpler, 28 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Voice_AmplitudeEnvelope_Attack` | number | `0.0001` | 0.0001 .. 20 | `Ve Attack` |
+| `Voice_AmplitudeEnvelope_Decay` | number | `3.081832` | 0.001 .. 20 | `Ve Decay` |
+| `Voice_AmplitudeEnvelope_Release` | number | `0.1582947` | 0.001 .. 60 | `Ve Release` |
+| `Voice_AmplitudeEnvelope_Sustain` | number | `0.0003162278` | 0 .. 1 | `Ve Sustain` |
+| `Voice_AmplitudeEnvelope_SustainMode` | enum | `Gate` (0) | 0 Gate | - |
+| `Voice_Detune` | number | `0` | -50 .. 50 | `Detune` |
+| `Voice_FilterEnvelope_Attack` | number | `0.0001` | 0.0001 .. 20 | `Fe Attack` |
+| `Voice_FilterEnvelope_Decay` | number | `0.6` | 0.001 .. 20 | `Fe Decay` |
+| `Voice_FilterEnvelope_On` | bool | `true` | `false` / `true` | `Fe On` |
+| `Voice_FilterEnvelope_Release` | number | `0.05` | 0.001 .. 60 | `Fe Release` |
+| `Voice_FilterEnvelope_Sustain` | number | `0` | 0 .. 100 | `Fe Sustain` |
+| `Voice_Filter_Frequency` | number | `22000` | 30 .. 22000 | `Filter Freq` |
+| `Voice_Filter_FrequencyModulationAmounts_EnvelopeAmount` | number (int) | `0` | -100 .. 100 | `Fe < Env` |
+| `Voice_Filter_FrequencyModulationAmounts_LfoAmount` | number | `0` | 0 .. 24 | `Filt < LFO` |
+| `Voice_Filter_On` | bool | `true` | `false` / `true` | `F On` |
+| `Voice_Filter_Resonance` | number | `0.6775483` | 0 .. 90 | `Filter Res` |
+| `Voice_Filter_Slope` | enum | `12` | (options not exposed) | `Filter Slope` |
+| `Voice_Filter_Type` | enum | `Lowpass` (0) | 0 Lowpass, 1 Highpass, 2 Bandpass, 3 Notch, 4 Morph | `Filter Type` |
+| `Voice_Gain` | number | `1` | 0 .. 0.1 | - |
+| `Voice_Lfo_On` | bool | `true` | `false` / `true` | `L On` |
+| `Voice_Lfo_Rate` | number | `1` | 1 .. 9 | `L Rate` |
+| `Voice_Lfo_Type` | enum | `Sine` (0) | 0 Sine, 1 Square, 2 Triangle, 3 Saw Down, 4 Saw Up, 5 Random | `L Wave` |
+| `Voice_PlaybackLength` | number | `1` | 0 .. 1 | `S Length` |
+| `Voice_PlaybackStart` | number | `0` | 0 .. 1 | `S Start` |
+| `Voice_Transpose` | number (int) | `22` | -48 .. 48 | `Transpose` |
+| `Voice_VelocityToVolume` | number | `0.35` | 0 .. 2 | `Vol < Vel` |
+| `Volume` | number (int) | `-9` | -36 .. 36 | `Volume` |
+
+Also stored in `.als` (not written by `Song.abl`): `SampleStart`, `SampleLength`, `LoopLength`, `LoopFade`, `SampleSelector`, `TransposeKey`, `TransposeFine`, `PitchLfoAmount`, `Type`, `CircuitLpHp`, `CircuitBpNoMo`, `Freq`, `LegacyQ`, `Res`, `X`, `Drive`, `AttackTime`, `AttackLevel`, `AttackSlope`, `DecayTime`, `DecayLevel`, `DecaySlope`, `SustainLevel`, `ReleaseTime`, `ReleaseLevel`, `ReleaseSlope`, `LoopMode`, `LoopTime`, `RepeatTime`, `TimeVelScale`, `Amount`, `ModByPitch`, `ModByVelocity`, `ModByLfo`, `VolumeVelScale`, `VolumeKeyScale`, `VolumeLfoAmount`, `Panorama`, `PanoramaKeyScale`, `PanoramaRnd`, `PanoramaLfoAmount`, `FadeInTime`, `SustainMode`, `FadeOutTime`, `Frequency`, `RateType`, `BeatRate`, `StereoMode`, `Spin`, `Phase`, `Offset`, `FrequencyKeyScale`, `Smooth`, `Attack`, `Width`, `SpreadAmount`, `KeyZoneShift`, `PortamentoMode`, `PortamentoTime`, `EnvTime`, `EnvTimeKeyScale`.
+
+Live API parameters not driven by any `Song.abl` parameter: `Snap`, `Sample Selector`, `S Loop On`, `S Loop Length`, `S Loop Fade`, `Spread`, `Glide Mode`, `Glide Time`, `Pitch < LFO`, `Pe On`, `Vol < LFO`, `Pan`, `Pan < Rnd`, `Pan < LFO`, `Ve Mode`, `Ve Loop`, `Ve Retrig`, `Fade In`, `Trigger Mode`, `Fade Out`, `Filter Circuit - LP/HP`, `Filter Circuit - BP/NO/Morph`, `Filter Morph`, `Filter Drive`, `Filt < Key`, `Filt < Vel`, `L Sync`, `L Sync Rate`, `L R < Key`, `L Attack`, `L Retrig`, `L Offset`.
+
+### `drumCell` (Drum Sampler, 43 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Effect_EightBitFilterDecay` | number | `5` | 0.01 .. 5.000001 | `8-Bit Flt Decay` |
+| `Effect_EightBitResamplingRate` | number | `14080` | 999.9999 .. 30000 | `8-Bit Rate` |
+| `Effect_FmAmount` | number | `0` | 0 .. 1 | `FM Amt` |
+| `Effect_FmFrequency` | number | `999.9999` | 9.999999 .. 4500.001 | `FM Freq` |
+| `Effect_LoopLength` | number | `0.3` | 0.01 .. 0.5 | `Loop Length` |
+| `Effect_LoopOffset` | number | `0` | 0 .. 1 | `Loop Offset` |
+| `Effect_NoiseAmount` | number | `0` | 0 .. 1 | `Noise Amt` |
+| `Effect_NoiseFrequency` | number (int) | `10000` | 180 .. 15000 | `Noise Color` |
+| `Effect_On` | bool | `true` | `false` / `true` | `FX On` |
+| `Effect_PitchEnvelopeAmount` | number (int) | `0` | -1 .. 1 | `Pitch Env Amt` |
+| `Effect_PitchEnvelopeDecay` | number | `0.3` | 0.005 .. 2 | `Pitch Env Decay` |
+| `Effect_PunchAmount` | number | `0` | 0 .. 1 | `Punch Amt` |
+| `Effect_PunchTime` | number | `0.12016` | 0.06 .. 1 | `Punch Release` |
+| `Effect_RingModAmount` | number | `0` | 0 .. 1 | `RM Amt` |
+| `Effect_RingModFrequency` | number (int) | `999.9998` | 1 .. 5000 | `RM Freq` |
+| `Effect_StretchFactor` | number (int) | `1` | 1 .. 20 | `Stretch Factor` |
+| `Effect_StretchGrainSize` | number | `0.09999999` | 0.005 .. 0.3 | `Grain Size` |
+| `Effect_SubOscAmount` | number | `0` | 0 .. 1 | `Sub Amt` |
+| `Effect_SubOscFrequency` | number | `59.99999` | 30 .. 120 | `Sub Freq` |
+| `Effect_Type` | enum | `Sub Osc` (7) | 0 Stretch, 1 Loop, 2 Pitch Env, 3 Punch, 4 8-Bit, 5 FM, 6 Ring Mod, 7 Sub Osc, 8 Noise | `FX Type` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `NotePitchBend` | bool | `true` | `false` / `true` | - |
+| `Pan` | number (int) | `0` | -1 .. 1 | `Pan` |
+| `Voice_Detune` | number | `0` | -0.5 .. 0.5 | `Detune` |
+| `Voice_Envelope_Attack` | number | `0.0001` | 0.0001 .. 20.00001 | `Attack` |
+| `Voice_Envelope_Decay` | number | `10` | 0.001 .. 60.00003 | `Decay` |
+| `Voice_Envelope_Hold` | number | `0.001` | 0.001 .. 60.00003 | `Hold` |
+| `Voice_Envelope_Mode` | enum | `Trigger` (0) | 0 Trigger, 1 Gate | `Env Mode` |
+| `Voice_Filter_Frequency` | number | `21999.99` | 30 .. 21999.99 | `Filter Freq` |
+| `Voice_Filter_On` | bool | `true` | `false` / `true` | `Filter On` |
+| `Voice_Filter_PeakGain` | number | `1` | 0.2511886 .. 3.981072 | `Filter Gain` |
+| `Voice_Filter_Resonance` | number | `0` | 0 .. 0.9 | `Filter Res` |
+| `Voice_Filter_Type` | enum | `Low-Pass 24dB` (1) | 0 Low-Pass 12dB, 1 Low-Pass 24dB, 2 High-Pass 24dB, 3 Peak | `Filter Type` |
+| `Voice_Gain` | number | `1` | 1 .. 1 | - |
+| `Voice_ModulationAmount` | number (int) | `0` | -1 .. 1 | `Mod Amt` |
+| `Voice_ModulationSource` | enum | `Velocity` (0) | 0 Velocity, 1 Slide | `Mod Src` |
+| `Voice_ModulationTarget` | enum | `Filter` (0) | 0 Filter, 1 Attack, 2 Hold, 3 Decay, 4 FX 1, 5 FX 2 | `Mod Dest` |
+| `Voice_PitchToEnvelopeModulation` | bool | `true` | `false` / `true` | - |
+| `Voice_PlaybackLength` | number | `1` | 0 .. 1 | `Length` |
+| `Voice_PlaybackStart` | number | `0` | 0 .. 1 | `Start` |
+| `Voice_Transpose` | number (int) | `0` | -48 .. 48 | `Transpose` |
+| `Voice_VelocityToVolume` | number | `0.35` | 0 .. 1 | `Vel > Vol` |
+| `Volume` | number (int) | `-13.2` | -36 .. 36 | `Volume` |
+
+Also stored in `.als` (not written by `Song.abl`): `UserSample`.
+
+### `drumRack` (Drum Rack, 9 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Macro0` | number (int) | `0` | 0 .. 127 | `Macro 1` |
+| `Macro1` | number (int) | `0` | 0 .. 127 | `Macro 2` |
+| `Macro2` | number (int) | `0` | 0 .. 127 | `Macro 3` |
+| `Macro3` | number (int) | `0` | 0 .. 127 | `Macro 4` |
+| `Macro4` | number (int) | `0` | 0 .. 127 | `Macro 5` |
+| `Macro5` | number (int) | `0` | 0 .. 127 | `Macro 6` |
+| `Macro6` | number (int) | `0` | 0 .. 127 | `Macro 7` |
+| `Macro7` | number (int) | `0` | 0 .. 127 | `Macro 8` |
+
+Live API parameters not driven by any `Song.abl` parameter: `Macro 9`, `Macro 10`, `Macro 11`, `Macro 12`, `Macro 13`, `Macro 14`, `Macro 15`, `Macro 16`.
+
+### `instrumentRack` (Instrument Rack, 9 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Macro0` | number (int) | `0` | 0 .. 127 | `Macro 1` |
+| `Macro1` | number (int) | `0` | 0 .. 127 | `Macro 2` |
+| `Macro2` | number (int) | `0` | 0 .. 127 | `Macro 3` |
+| `Macro3` | number (int) | `0` | 0 .. 127 | `Macro 4` |
+| `Macro4` | number (int) | `0` | 0 .. 127 | `Macro 5` |
+| `Macro5` | number (int) | `0` | 0 .. 127 | `Macro 6` |
+| `Macro6` | number (int) | `0` | 0 .. 127 | `Macro 7` |
+| `Macro7` | number (int) | `0` | 0 .. 127 | `Macro 8` |
+
+Live API parameters not driven by any `Song.abl` parameter: `Macro 9`, `Macro 10`, `Macro 11`, `Macro 12`, `Macro 13`, `Macro 14`, `Macro 15`, `Macro 16`, `Chain Selector`.
+
+### `audioEffectRack` (Audio Effect Rack, 9 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Macro0` | number (int) | `63.3528` | 0 .. 127 | `Macro 1` |
+| `Macro1` | number (int) | `58.22642` | 0 .. 127 | `Macro 2` |
+| `Macro2` | number (int) | `69.73308` | 0 .. 127 | `Macro 3` |
+| `Macro3` | number (int) | `32.89003` | 0 .. 127 | `Macro 4` |
+| `Macro4` | number (int) | `37.87467` | 0 .. 127 | `Macro 5` |
+| `Macro5` | number (int) | `85.14944` | 0 .. 127 | `Macro 6` |
+| `Macro6` | number (int) | `3.527778` | 0 .. 127 | `Macro 7` |
+| `Macro7` | number (int) | `127` | 0 .. 127 | `Macro 8` |
+
+Live API parameters not driven by any `Song.abl` parameter: `Macro 9`, `Macro 10`, `Macro 11`, `Macro 12`, `Macro 13`, `Macro 14`, `Macro 15`, `Macro 16`, `Chain Selector`.
+
+### `midiEffectRack` (MIDI Effect Rack, 9 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Macro0` | number (int) | `0` | 0 .. 127 | `Macro 1` |
+| `Macro1` | number (int) | `0` | 0 .. 127 | `Macro 2` |
+| `Macro2` | number (int) | `0` | 0 .. 127 | `Macro 3` |
+| `Macro3` | number (int) | `0` | 0 .. 127 | `Macro 4` |
+| `Macro4` | number (int) | `0` | 0 .. 127 | `Macro 5` |
+| `Macro5` | number (int) | `0` | 0 .. 127 | `Macro 6` |
+| `Macro6` | number (int) | `0` | 0 .. 127 | `Macro 7` |
+| `Macro7` | number (int) | `0` | 0 .. 127 | `Macro 8` |
+
+Live API parameters not driven by any `Song.abl` parameter: `Macro 9`, `Macro 10`, `Macro 11`, `Macro 12`, `Macro 13`, `Macro 14`, `Macro 15`, `Macro 16`, `Chain Selector`.
+
+### `channelEq` (Channel EQ, 7 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Gain` | number | `1` | 0.25 .. 4 | `Output` |
+| `HighShelfGain` | number | `1.258929` | 0.18 .. 5.600001 | `High Gain` |
+| `HighpassOn` | bool | `false` | `false` / `true` | `Highpass On` |
+| `LowShelfGain` | number | `0.9999999` | 0.18 .. 5.600001 | `Low Gain` |
+| `MidFrequency` | number | `269.1157` | 120 .. 7500 | `Mid Freq` |
+| `MidGain` | number | `0.6299605` | 0.25 .. 4 | `Mid Gain` |
+
+### `saturator` (Saturator, 20 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `BaseDrive` | number (int) | `-3.68504` | -36 .. 36 | `Color Amt Low` |
+| `BassShaperThreshold` | number (int) | `-50` | -50 .. 0 | `Threshold` |
+| `ColorDepth` | number (int) | `-2.459999` | -24 .. 24 | `Color Amt Hi` |
+| `ColorFrequency` | number | `123.6661` | 30 .. 18500 | `Color Freq` |
+| `ColorOn` | bool | `true` | `false` / `true` | `Color On` |
+| `ColorWidth` | number (int) | `0.2362205` | 0 .. 1 | `Color Width` |
+| `DryWet` | number (int) | `0.2283465` | 0 .. 1 | `Dry/Wet` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Oversampling` | bool | `false` | `false` / `true` | - |
+| `PostClip` | enum | `No Clip` (0) | 0 No Clip, 1 Soft Clip, 2 Hard Clip | `Post Clip Mode` |
+| `PostDrive` | number (int) | `-14.43307` | -36 .. 0 | `Output` |
+| `PreDcFilter` | bool | `false` | `false` / `true` | `Pre Dc Filter` |
+| `PreDrive` | number (int) | `25.79528` | -36 .. 36 | `Drive` |
+| `Type` | enum | `Bass Shaper` (2) | 0 Analog Clip, 1 Soft Sine, 2 Bass Shaper, 3 Medium Curve, 4 Hard Curve, 5 Sinoid Fold, 6 Digital Clip, 7 Waveshaper | `Type` |
+| `WsCurve` | number (int) | `0.7890625` | 0 .. 1 | `WS Curve` |
+| `WsDamp` | number (int) | `0` | 0 .. 1 | `WS Damp` |
+| `WsDepth` | number (int) | `0.0234375` | 0 .. 1 | `WS Depth` |
+| `WsDrive` | number (int) | `1` | 0 .. 1 | `WS Drive` |
+| `WsLin` | number (int) | `0.171875` | 0 .. 1 | `WS Linearity` |
+| `WsPeriod` | number (int) | `0.1328125` | 0 .. 1 | `WS Period` |
+
+### `compressor` (Compressor, 18 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Attack` | number | `1` | 0.01 .. 1000 | `Attack` |
+| `AutoReleaseControlOnOff` | bool | `false` | `false` / `true` | `Auto Release On/Off` |
+| `DryWet` | number | `1` | 0 .. 1 | `Dry/Wet` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `ExpansionRatio` | number | `1.15` | 1 .. 2 | `Expansion Ratio` |
+| `Gain` | number (int) | `0` | -36 .. 36 | `Output` |
+| `GainCompensation` | bool | `false` | `false` / `true` | `Makeup` |
+| `Knee` | number (int) | `0.1` | 0 .. 18 | `Knee` |
+| `LogEnvelope` | enum | `true` | (options not exposed) | `Env Mode` |
+| `Model` | enum | `RMS` (1) | 0 Peak, 1 RMS, 2 Expand | `Model` |
+| `Ratio` | number (int) | `2` | 1 .. 3.402823e+38 | `Ratio` |
+| `Release` | number (int) | `30` | 1 .. 3000 | `Release` |
+| `SideChainEq_Freq` | number (int) | `80` | 30 .. 15000 | `S/C EQ Freq` |
+| `SideChainEq_Gain` | number (int) | `0` | -15 .. 15 | `S/C EQ Gain` |
+| `SideChainEq_Mode` | enum | `High pass` (5) | 0 Low Shelf, 1 Bell, 2 High Shelf, 3 Low pass, 4 Peak, 5 High pass | `S/C EQ Type` |
+| `SideChainEq_On` | bool | `true` | `false` / `true` | `S/C EQ On` |
+| `SideChainEq_Q` | number | `0.41` | 0.1 .. 12 | `S/C EQ Q` |
+| `Threshold` | number | `1` | 0.0003162278 .. 1.995262 | `Threshold` |
+
+Also stored in `.als` (not written by `Song.abl`): `LegacyModel`, `LegacyEnvFollowerMode`, `LookAhead`, `SideListen`, `SideChain`, `Live8LegacyMode`, `ViewMode`, `IsOutputCurveVisible`, `RmsTimeShort`, `RmsTimeLong`, `ReleaseTimeShort`, `ReleaseTimeLong`, `CrossfaderSmoothingTime`.
+
+Live API parameters not driven by any `Song.abl` parameter: `LookAhead`, `S/C Listen`, `S/C On`, `S/C Gain`, `S/C Mix`.
+
+### `delay` (Delay, 28 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `DelayLine_CompatibilityMode` | string | `D` | (option list not exposed) | - |
+| `DelayLine_Link` | bool | `true` | `false` / `true` | `Link` |
+| `DelayLine_OffsetL` | number | `0` | -0.333 .. 0.333 | `L Offset` |
+| `DelayLine_OffsetR` | number | `0.333` | -0.333 .. 0.333 | `R Offset` |
+| `DelayLine_PingPong` | bool | `false` | `false` / `true` | `Ping Pong` |
+| `DelayLine_PingPongDelayTimeL` | number (int) | `1` | 1 .. 999 | - |
+| `DelayLine_PingPongDelayTimeR` | number (int) | `1` | 1 .. 999 | - |
+| `DelayLine_SimpleDelayTimeL` | number (int) | `100` | 1 .. 300 | - |
+| `DelayLine_SimpleDelayTimeR` | number (int) | `100` | 1 .. 300 | - |
+| `DelayLine_SmoothingMode` | enum | `Repitch` (0) | 0 Repitch, 1 Fade, 2 Jump | `Smoothing` |
+| `DelayLine_SyncL` | bool | `true` | `false` / `true` | `L Sync` |
+| `DelayLine_SyncR` | bool | `true` | `false` / `true` | `R Sync` |
+| `DelayLine_SyncedSixteenthL` | enum | `3` (2) | 0 1, 1 2, 2 3, 3 4, 4 5, 5 6, 6 8, 7 16 | `L 16th` |
+| `DelayLine_SyncedSixteenthR` | enum | `6` (5) | 0 1, 1 2, 2 3, 3 4, 4 5, 5 6, 6 8, 7 16 | `R 16th` |
+| `DelayLine_TimeL` | number | `0.3749999` | 0.001 .. 5 | `L Time` |
+| `DelayLine_TimeR` | number | `0.3749999` | 0.001 .. 5 | `R Time` |
+| `DryWet` | number (int) | `0.59` | 0 .. 1 | `Dry/Wet` |
+| `DryWetMode` | string | `Equal-loudness` | (option list not exposed) | - |
+| `EcoProcessing` | bool | `true` | `false` / `true` | - |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Feedback` | number | `0.3996032` | 0 .. 0.95 | `Feedback` |
+| `Filter_Bandwidth` | number | `3.519737` | 0.5 .. 9 | `Filter Width` |
+| `Filter_Frequency` | number | `448.3626` | 50 .. 18000.01 | `Filter Freq` |
+| `Filter_On` | bool | `true` | `false` / `true` | `Filter On` |
+| `Freeze` | bool | `false` | `false` / `true` | `Freeze` |
+| `Modulation_AmountFilter` | number (int) | `0.203125` | 0 .. 1 | `LFO > Filter` |
+| `Modulation_AmountTime` | number (int) | `0` | 0 .. 1 | `LFO > Delay` |
+| `Modulation_Frequency` | number | `0.5` | 0.01 .. 40 | `LFO Freq` |
+
+Also stored in `.als` (not written by `Song.abl`): `Modulation_TimeMode`, `Modulation_Time`, `Modulation_SyncedRate`, `Modulation_Sixteenth`, `Modulation_Waveform`, `Modulation_Morph`, `ShowLfo`.
+
+Live API parameters not driven by any `Song.abl` parameter: `LFO Mode`, `LFO Time`, `LFO Synced`, `LFO 16th`, `LFO Wave`, `LFO Morph`.
+
+### `reverb` (Reverb, 33 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `AllPassGain` | number | `0.9219444` | 0.001 .. 0.96 | `Diffusion` |
+| `AllPassSize` | number | `0.77` | 0.05 .. 1 | `Scale` |
+| `BandFreq` | number | `402.482` | 50 .. 18000.01 | `Input Freq` |
+| `BandHighOn` | bool | `true` | `false` / `true` | `In Lo Cut On` |
+| `BandLowOn` | bool | `true` | `false` / `true` | `In Hi Cut On` |
+| `BandWidth` | number | `4.572917` | 0.5 .. 9 | `Input Width` |
+| `ChorusOn` | bool | `false` | `false` / `true` | `Chorus On` |
+| `CutOn` | bool | `false` | `false` / `true` | `Cut On` |
+| `DecayTime` | number | `6643.726` | 200 .. 60000 | `Decay Time` |
+| `DiffuseDelay` | number | `0.2142857` | 0 .. 1 | `ER Shape` |
+| `EarlyReflectModDepth` | number (int) | `3.242893` | 2 .. 55 | `ER Spin Amount` |
+| `EarlyReflectModFreq` | number | `0.1093869` | 0.074 .. 1.3 | `ER Spin Rate` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `FlatOn` | bool | `false` | `false` / `true` | `Flat On` |
+| `FreezeOn` | bool | `false` | `false` / `true` | `Freeze On` |
+| `HighFilterType` | enum | `Shelf` (0) | 0 Shelf, 1 Lowpass | `Diff. Hi Type` |
+| `MixDiffuse` | number | `1.9953` | 0.03 .. 1.9953 | `Diffuse Level` |
+| `MixDirect` | number | `1` | 0 .. 1 | `Dry/Wet` |
+| `MixReflect` | number | `1.792531` | 0.03 .. 1.9953 | `Reflect Level` |
+| `PreDelay` | number | `7.023662` | 0.5 .. 250 | `Predelay` |
+| `RoomSize` | number | `67.26939` | 0.222 .. 499.9999 | `Room Size` |
+| `RoomType` | enum | `Sparse` (0) | 0 Sparse, 1 Low, 2 Mid, 3 High | `Density` |
+| `ShelfHiFreq` | number | `1469.949` | 20 .. 16000 | `Diff. Hi Freq` |
+| `ShelfHiGain` | number | `0.8833334` | 0.2 .. 1 | `HiShelf Gain` |
+| `ShelfHighOn` | bool | `true` | `false` / `true` | `Diff. Hi On` |
+| `ShelfLoFreq` | number | `670.7686` | 20 .. 15000 | `Diff. Lo Freq` |
+| `ShelfLoGain` | number | `0.6166667` | 0.2 .. 1 | `LowShelf Gain` |
+| `ShelfLowOn` | bool | `true` | `false` / `true` | `Diff. Lo On` |
+| `SizeModDepth` | number | `0.1558156` | 0.01 .. 4 | `Chorus Amount` |
+| `SizeModFreq` | number | `2.372769` | 0.01 .. 8 | `Chorus Rate` |
+| `SizeSmoothing` | enum | `Fast` (2) | 0 None, 1 Slow, 2 Fast | `Size Smoothing` |
+| `SpinOn` | bool | `true` | `false` / `true` | `ER Spin On` |
+| `StereoSeparation` | number (int) | `107.62` | 0 .. 120 | `Stereo Image` |
+
+Also stored in `.als` (not written by `Song.abl`): `StereoSeparationOnDrySignal`.
+
+### `chorus` (Chorus-Ensemble, 14 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Amount` | number | `0.5873016` | 0 .. 1 | `Amount` |
+| `DryWet` | number | `1` | 0 .. 1 | `Dry/Wet` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Feedback` | number | `0` | 0 .. 0.99 | `Feedback` |
+| `HighpassEnabled` | bool | `true` | `false` / `true` | `HP On` |
+| `HighpassFrequency` | number (int) | `20` | 20 .. 2000 | `HP Freq` |
+| `InvertFeedback` | bool | `false` | `false` / `true` | `FB Invert` |
+| `Mode` | enum | `Chorus` (0) | 0 Chorus, 1 Ensemble, 2 Vibrato | `Mode` |
+| `OutputGain` | number | `0.9999999` | 0 .. 2 | `Output` |
+| `Rate` | number | `0.6199194` | 0.1 .. 15 | `Rate` |
+| `Shaping` | number | `0` | 0 .. 1 | `Shape` |
+| `VibratoOffset` | number (int) | `0` | 0 .. 180 | `Offset` |
+| `Warmth` | number | `0` | 0 .. 1 | `Warmth` |
+| `Width` | number | `1` | 0 .. 2 | `Width` |
+
+Also stored in `.als` (not written by `Song.abl`): `ChorusDelayTime`, `ChorusTapCount`.
+
+Live API parameters not driven by any `Song.abl` parameter: `Delay Time`, `Delay Taps`.
+
+### `phaser` (Phaser-Flanger, 31 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `CenterFrequency` | number (int) | `999.9998` | 70 .. 18500 | `Center Freq` |
+| `DoublerDelayTime` | number | `0.08` | 0.02 .. 0.15 | `Doubler Time` |
+| `DryWet` | number (int) | `0.3492064` | 0 .. 1 | `Dry/Wet` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Feedback` | number | `0.6835714` | 0 .. 0.99 | `Feedback` |
+| `FlangerDelayTime` | number | `0.0001042262` | 0.0001 .. 0.02 | `Flanger Time` |
+| `InvertWet` | bool | `false` | `false` / `true` | `FB Invert` |
+| `Mode` | enum | `Flanger` (1) | 0 Phaser, 1 Flanger, 2 Doubler | `Mode` |
+| `ModulationBlend` | number (int) | `0` | 0 .. 1 | `Mod Blend` |
+| `Modulation_Amount` | number (int) | `0.452381` | 0 .. 1 | `LFO Amount` |
+| `Modulation_DutyCycle` | number | `0` | -1 .. 1 | `LFO Morph` |
+| `Modulation_EnvelopeAmount` | number | `0` | -1 .. 1 | `Env Amount` |
+| `Modulation_EnvelopeAttack` | number | `0.006` | 0.0001 .. 0.03 | `Env Attack` |
+| `Modulation_EnvelopeEnabled` | bool | `true` | `false` / `true` | `Env Enabled` |
+| `Modulation_EnvelopeRelease` | number | `0.2` | 0.0001 .. 0.4 | `Env Release` |
+| `Modulation_Frequency` | number | `0.1486274` | 0.01 .. 40 | `LFO 1 Freq` |
+| `Modulation_Frequency2` | number | `0.2` | 0.01 .. 40 | `LFO 2 Freq` |
+| `Modulation_LfoBlend` | number (int) | `0` | 0 .. 1 | `LFO Blend` |
+| `Modulation_PhaseOffset` | number (int) | `0` | 0 .. 360 | `LFO Phase` |
+| `Modulation_Spin` | number | `0` | 0 .. 0.5 | `LFO Spin` |
+| `Modulation_SpinEnabled` | bool | `false` | `false` / `true` | `LFO Stereo Mode` |
+| `Modulation_Sync` | bool | `false` | `false` / `true` | `LFO 1 Sync` |
+| `Modulation_Sync2` | bool | `true` | `false` / `true` | `LFO 2 Sync` |
+| `Modulation_SyncedRate` | number (int) | `4` | 0 .. 21 | `LFO 1 Synced` |
+| `Modulation_SyncedRate2` | number (int) | `4` | 0 .. 21 | `LFO 2 Synced` |
+| `Modulation_Waveform` | enum | `Triangle` (1) | 0 Sine, 1 Triangle, 2 Triangle Analog, 3 Triangle 8, 4 Triangle 16, 5 Saw Up, 6 Saw Down, 7 Rectangle, 8 Random, 9 Random S&H | `LFO Wave` |
+| `Notches` | number (int) | `4` | 1 .. 42 | `Notches` |
+| `OutputGain` | number | `0.6713278` | 0 .. 2 | `Output` |
+| `SafeBassFrequency` | number | `99.99998` | 5 .. 3000 | `Safe Freq` |
+| `Spread` | number (int) | `0.5` | 0 .. 1 | `Spread` |
+| `Warmth` | number (int) | `0` | 0 .. 1 | `Warmth` |
+
+### `redux2` (Redux, 11 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `BitDepth` | number (int) | `16` | 1 .. 16 | `Bit Depth` |
+| `DryWet` | number (int) | `0` | 0 .. 1 | `Dry/Wet` |
+| `EcoProcessing` | bool | `true` | `false` / `true` | - |
+| `EnablePostFilter` | bool | `false` | `false` / `true` | `Post-Filter On` |
+| `EnablePreFilter` | bool | `false` | `false` / `true` | `Pre-Filter On` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Jitter` | number (int) | `0` | 0 .. 1 | `Jitter` |
+| `PostFilterValue` | number (int) | `0` | -4 .. 4 | `Post-Filter` |
+| `QuantizerDcShift` | bool | `false` | `false` / `true` | `DC Shift` |
+| `QuantizerShape` | number (int) | `0` | 0 .. 1 | `Quantizer Shape` |
+| `SampleRate` | number (int) | `40000` | 20 .. 40000 | `Sample Rate` |
+
+### `limiter` (Limiter, 14 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `AutoRelease` | bool | `false` | `false` / `true` | `Auto` |
+| `Ceiling` | number (int) | `-0.3` | -24 .. 0 | `Ceiling` |
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Gain` | number (int) | `0` | -24 .. 24 | `Input Gain` |
+| `LegacySmoothing` | bool | `true` | `false` / `true` | - |
+| `LinkAmount` | number | `1` | 0 .. 1 | `Link` |
+| `LinkAmountMidSide` | number | `0` | 0 .. 1 | `M/S Link` |
+| `Lookahead` | enum | `1.5 ms` (0) | 0 1.5 ms, 1 3 ms, 2 6 ms | `Lookahead` |
+| `Maximize` | bool | `false` | `false` / `true` | `Maximize On` |
+| `MaximizeOutput` | number (int) | `0` | -24 .. 0 | `Output` |
+| `MaximizeThreshold` | number (int) | `0` | -24 .. 0 | `Threshold` |
+| `Mode` | enum | `Standard` (0) | 0 Standard, 1 Soft Clip, 2 True Peak | `Mode` |
+| `Release` | number | `100` | 0.01 .. 3000 | `Release` |
+| `Routing` | enum | `L/R` (0) | 0 L/R, 1 M/S | `Routing` |
+
+### `autoFilter` (Auto Filter, 47 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Filter_Frequency` | number | `10000` | 20 .. 20000 | `Frequency` |
+| `Filter_Resonance` | number | `0` | 0 .. 1 | `Resonance` |
+| `Filter_Morph` | number | `0` | 0 .. 1 | `Filter Morph` |
+| `Filter_Type` | enum | `Low-pass` (0) | 0 Low-pass, 1 High-pass, 2 Band-pass, 3 Notch, 4 Morph, 5 DJ, 6 Comb, 7 Resampling, 8 Notch+LP, 9 Vowel | `Filter Type` |
+| `Filter_Slope` | enum | `24dB` (1) | 0 12dB, 1 24dB | `Filter Slope` |
+| `Filter_MorphSlope` | enum | `24dB` (2) | 0 6dB, 1 12dB, 2 24dB, 3 48dB | `Morph Slope` |
+| `Filter_Circuit` | enum | `SVF` (0) | 0 SVF, 1 DFM, 2 MS2, 3 PRD | `Circuit` |
+| `Filter_Drive` | number | `0` | 0 .. 1 | `Drive` |
+| `Filter_DjControl` | number | `0` | -1 .. 1 | `Control` |
+| `Filter_VowelPitch` | number (int) | `0` | -36 .. 36 | `Pitch` |
+| `Filter_VowelFormant` | number | `0` | 0 .. 1 | `Formant` |
+| `Lfo_Amount` | number | `0` | 0 .. 1 | `LFO Amount` |
+| `Lfo_Waveform` | enum | `Sine` (0) | 0 Sine, 1 Triangle, 2 Saw, 3 Square, 4 Ramp Up, 5 Ramp Down, 6 Wander, 7 S & H | `LFO Wave` |
+| `Lfo_TimeMode` | enum | `Rate` (0) | 0 Rate, 1 Time, 2 Synced, 3 Triplet, 4 Dotted, 5 Sixteenth | `LFO Mode` |
+| `Lfo_Frequency` | number | `1` | 0.1 .. 60.00001 | `LFO Freq` |
+| `Lfo_Time` | number | `1` | 0.1 .. 200 | `LFO Time` |
+| `Lfo_SyncedRate` | number (int) | `4` | 0 .. 21 | `LFO Synced` |
+| `Lfo_Sixteenth` | number (int) | `16` | 1 .. 64 | `LFO 16th` |
+| `Lfo_Phase` | number (int) | `0` | 0 .. 360 | `LFO Phase` |
+| `Lfo_PhaseOffset` | number (int) | `0` | 0 .. 360 | `LFO Offset` |
+| `Lfo_StereoMode` | enum | `Phase` (0) | 0 Phase, 1 Spin | `LFO Stereo Mode` |
+| `Lfo_Spin` | number | `0` | 0 .. 0.5 | `LFO Spin` |
+| `Lfo_Morph` | number | `0` | -1 .. 1 | `LFO Morph` |
+| `Lfo_Smoothing` | number | `0` | 0 .. 1 | `LFO Smooth` |
+| `Lfo_QuantizationMode` | enum | `None` (0) | 0 None, 1 Steps, 2 S&H | `LFO Q Mode` |
+| `Lfo_Steps` | number (int) | `8` | 2 .. 64 | `LFO Steps` |
+| `Lfo_SahRate` | number (int) | `-4` | -6 .. 0 | `LFO S&H` |
+| `Envelope_Amount` | number | `0` | -1 .. 1 | `Env Amount` |
+| `Envelope_Attack` | number | `0.001` | 0 .. 0.1 | `Env Attack` |
+| `Envelope_HoldOn` | bool | `true` | `false` / `true` | `Env Hold On` |
+| `Envelope_Release` | number | `0.25` | 0 .. 3 | `Env Release` |
+| `Envelope_SahOn` | bool | `false` | `false` / `true` | `Env S&H On` |
+| `Envelope_SahRate` | number (int) | `-4` | -6 .. 0 | `Env S&H` |
+| `Output` | number | `1` | 0 .. 1 | `Output` |
+| `SoftClipOn` | bool | `false` | `false` / `true` | `Soft Clip On` |
+| `DryWet` | number | `1` | 0 .. 1 | `Dry/Wet` |
+| `SideChainEq_On` | bool | `false` | `false` / `true` | `S/C EQ On` |
+| `SideChainEq_Mode` | enum | `High pass` (5) | 0 Low Shelf, 1 Bell, 2 High Shelf, 3 Low pass, 4 Band pass, 5 High pass | `S/C EQ Type` |
+| `SideChainEq_Freq` | number | `200` | 30 .. 15000 | `S/C EQ Freq` |
+| `SideChainEq_Q` | number | `0.7071068` | 0.1 .. 12 | `S/C EQ Q` |
+| `SideChainEq_Gain` | number (int) | `0` | -15 .. 15 | `S/C EQ Gain` |
+| `InternalSideChainGain` | number | `1` | - | - |
+| `SideChainMono` | bool | `true` | `false` / `true` | - |
+| `SideChainListen` | bool | `false` | `false` / `true` | - |
+| `HiQuality` | bool | `false` | `false` / `true` | - |
+| `SideChain` | string | `-` | (option list not exposed) | - |
+
+Live API parameters not driven by any `Song.abl` parameter: `S/C On`, `S/C Gain`, `S/C Mix`.
+
+### `autoShift` (Auto Shift, 63 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Global_InputGain` | number (int) | `0` | -24 .. 24 | `Input Gain` |
+| `Global_PitchRange` | enum | `1` | (options not exposed) | - |
+| `Global_DryWet` | number | `1` | 0 .. 1 | `Dry/Wet` |
+| `Global_LiveMode` | bool | `false` | `false` / `true` | - |
+| `Global_UseScale` | bool | `false` | `false` / `true` | `Scale Aware` |
+| `MidiInput_Enabled` | bool | `false` | `false` / `true` | - |
+| `MidiInput_MonoPoly` | enum | `0` | (options not exposed) | - |
+| `MidiInput_Glide` | number (int) | `0` | 0 .. 2 | `Glide Time` |
+| `MidiInput_NumVoices` | enum | `1` | (options not exposed) | - |
+| `MidiInput_PitchBendRange` | number (int) | `6` | 0 .. 48 | `PB Range` |
+| `MidiInput_AttackTime` | number | `0.02` | 0 .. 1 | `Attack Time` |
+| `MidiInput_ReleaseTime` | number (int) | `0.02` | 0 .. 5 | `Release Time` |
+| `MidiInput_Latch` | enum | `Gate` (0) | 0 Gate, 1 Latch | `Latch` |
+| `PitchShift_ShiftSemitones` | number (int) | `0` | -12 .. 12 | `Pitch St.` |
+| `PitchShift_ShiftScaleDegrees` | number (int) | `0` | -12 .. 12 | `Pitch Scale Deg.` |
+| `PitchShift_Detune` | number (int) | `0` | -100 .. 100 | `Pitch Fine` |
+| `PitchShift_FormantShift` | number (int) | `0` | -1 .. 1 | `Formant Shift` |
+| `PitchShift_FormantFollow` | number | `0` | 0 .. 1 | `Formant Follow` |
+| `Quantizer_Active` | bool | `true` | `false` / `true` | `Quantizer On` |
+| `Quantizer_Smooth` | bool | `true` | `false` / `true` | `Smooth On` |
+| `Quantizer_SmoothingTime` | number | `0.05` | 0 .. 0.2 | `Smooth Time` |
+| `Quantizer_Amount` | number | `1` | 0 .. 1 | `Strength` |
+| `Quantizer_RootNote` | enum | `C` (0) | 0 C, 1 C♯, 2 D, 3 D♯, 4 E, 5 F, 6 F♯, 7 G, 8 G♯, 9 A, 10 A♯, 11 B | `Root` |
+| `Quantizer_InternalScale` | enum | `Custom` (0) | 0 Custom, 1 Chromatic, 2 Major, 3 Minor, 4 Dorian, 5 Mixolydian, 6 Lydian, 7 Phrygian, 8 Locrian, 9 Whole Tone, 10 Half-whole Dim., 11 Whole-half Dim., 12 Minor Blues, 13 Minor Pentatonic, 14 Major Pentatonic, 15 Harmonic Minor, 16 Harmonic Major, 17 Dorian #4, 18 Phrygian Dominant, 19 Melodic Minor, 20 Lydian Augmented, 21 Lydian Dominant, 22 Super Locrian, 23 8-Tone Spanish, 24 Bhairav, 25 Hungarian Minor, 26 Hirajoshi, 27 In-Sen, 28 Iwato, 29 Kumoi, 30 Pelog Selisir, 31 Pelog Tembung, 32 Messiaen 3, 33 Messiaen 4, 34 Messiaen 5, 35 Messiaen 6, 36 Messiaen 7 | `Scale` |
+| `Lfo_Enabled` | bool | `false` | `false` / `true` | `LFO On` |
+| `Lfo_OnsetRetrigger` | bool | `true` | `false` / `true` | `LFO Retrig On` |
+| `Lfo_Delay` | number | `0` | 0 .. 1.5 | `LFO Delay` |
+| `Lfo_Attack` | number (int) | `0` | 0 .. 2 | `LFO Attack` |
+| `Lfo_Waveform` | enum | `Triangle` (1) | 0 Sine, 1 Triangle, 2 Triangle 8, 3 Triangle 16, 4 Saw Up, 5 Saw Down, 6 Rectangle, 7 Random, 8 Random S&H | `LFO Wave` |
+| `Lfo_SyncOn` | bool | `false` | `false` / `true` | `LFO Sync` |
+| `Lfo_RateHz` | number | `0.5` | 0.01 .. 20.00001 | `LFO Freq` |
+| `Lfo_SyncedRate` | number (int) | `12` | 0 .. 21 | `LFO Synced` |
+| `Vibrato_Attack` | number (int) | `0` | 0 .. 2 | `Vibrato Fade-In` |
+| `Vibrato_RateHz` | number (int) | `6` | 2 .. 15 | `Vibrato Rate` |
+| `Vibrato_Amount` | number (int) | `0` | 0 .. 200 | `Vibrato Amt` |
+| `Vibrato_Humanization` | bool | `false` | `false` / `true` | `Vibrato Natural` |
+| `Modulation_LfoToPitchModAmount` | number (int) | `0` | 0 .. 12 | `LFO > Pitch` |
+| `Modulation_LfoToFormantModAmount` | number (int) | `0` | -1 .. 1 | `LFO > Form.` |
+| `Modulation_LfoToVolumeModAmount` | number | `0` | 0 .. 1 | `LFO > Vol` |
+| `Modulation_LfoToPanModAmount` | number | `0` | 0 .. 1 | `LFO > Pan` |
+| `Modulation_MidiToPitchModSource` | enum | `0` | (options not exposed) | - |
+| `Modulation_MidiToFormantModSource` | enum | `0` | (options not exposed) | - |
+| `Modulation_MidiToVolumeModSource` | enum | `0` | (options not exposed) | - |
+| `Modulation_MidiToPanModSource` | enum | `0` | (options not exposed) | - |
+| `Modulation_MidiToPitchModAmount` | number (int) | `0` | 0 .. 12 | `MIDI > Pitch` |
+| `Modulation_MidiToFormantModAmount` | number (int) | `0` | -1 .. 1 | `MIDI > Form.` |
+| `Modulation_MidiToVolumeModAmount` | number | `0` | 0 .. 1 | `MIDI > Vol` |
+| `Modulation_MidiToPanModAmount` | number | `0` | 0 .. 1 | `MIDI > Pan` |
+| `MidiSideChain` | string | `-` | (option list not exposed) | - |
+| `CurrentTab` | number | `0` | - | - |
+| `QuantizerCustomNoteStates.0` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.1` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.2` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.3` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.4` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.5` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.6` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.7` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.8` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.9` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.10` | bool | `true` | `false` / `true` | - |
+| `QuantizerCustomNoteStates.11` | bool | `true` | `false` / `true` | - |
+
+Live API parameters not driven by any `Song.abl` parameter: `MIDI > Pitch Src`, `MIDI > Form. Src`, `MIDI > Vol Src`, `MIDI > Pan Src`.
+
+### `autoPan` (Auto Pan-Tremolo, 20 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Mode` | enum | `Panning` (0) | 0 Panning, 1 Tremolo | `Mode` |
+| `Modulation_Amount` | number | `0.5` | 0 .. 1 | `LFO Amount` |
+| `Modulation_Waveform` | enum | `Sine` (0) | 0 Sine, 1 Triangle, 2 Shark Tooth, 3 Saw Up, 4 Saw Down, 5 Square, 6 Random, 7 Wander, 8 S & H | `LFO Wave` |
+| `Modulation_Invert` | bool | `false` | `false` / `true` | `LFO Invert` |
+| `Modulation_TimeMode` | enum | `Rate` (0) | 0 Rate, 1 Time, 2 Synced, 3 Triplet, 4 Dotted, 5 16th | `LFO Mode` |
+| `Modulation_Frequency` | number | `1` | 0.1 .. 60.00001 | `LFO Freq` |
+| `Modulation_Time` | number | `1` | 0.1 .. 200 | `LFO Time` |
+| `Modulation_SyncedRate` | number (int) | `6` | 0 .. 21 | `LFO Synced` |
+| `Modulation_Sixteenth` | number (int) | `16` | 1 .. 64 | `LFO 16th` |
+| `Modulation_Phase` | number (int) | `180` | 0 .. 360 | `LFO Phase` |
+| `Modulation_PhaseOffset` | number (int) | `0` | 0 .. 360 | `LFO Offset` |
+| `Modulation_StereoMode` | enum | `Phase` (0) | 0 Phase, 1 Spin | `LFO Stereo Mode` |
+| `Modulation_Spin` | number | `0` | 0 .. 0.5 | `LFO Spin` |
+| `PanningWaveformShape` | number | `0` | 0 .. 1 | `LFO Morph` |
+| `TremoloWaveformShape` | number (int) | `0` | -1 .. 1 | `Tremolo Morph` |
+| `AttackTime` | number | `0` | 0 .. 5 | `LFO Attack` |
+| `DynamicFrequencyModulation` | number (int) | `0` | -1 .. 1 | `Dyn LFO Mod` |
+| `HarmonicMode` | bool | `false` | `false` / `true` | `Harmonic` |
+| `VintageMode` | bool | `false` | `false` / `true` | `Vintage` |
+
+### `erosion` (Erosion, 6 parameters)
+
+| Parameter | Type | Default | Range / options | Live name |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Amount` | number (int) | `0.2` | 0 .. 1 | `Amount` |
+| `Frequency` | number | `500` | 20 .. 18000.01 | `Frequency` |
+| `FilterWidth` | number | `1` | 0.1 .. 2.5 | `Filter Width` |
+| `NoiseBlend` | number (int) | `0.5` | 0 .. 1 | `Noise Blend` |
+| `StereoWidth` | number (int) | `0.25` | 0 .. 1 | `Stereo Width` |
+
+### `echo` (Echo)
+
+Echo is restricted in Live Lite (saving a Set that contains Echo is deactivated), so its `Song.abl` parameter names are not listed here. The parameters Live exposes through its API:
+
+| Live API parameter | Type | Default | Range / values |
+|---|---|---|---|
+| `Device On` | bool | `On` | `Off` / `On` |
+| `L Sync` | bool | `On` | `Off` / `On` |
+| `L Time` | number | `375 ms` | 1.00 ms .. 2.50 s |
+| `L Synced` | number | `1/8` | 1/64 .. 1 |
+| `L 16th` | number | `3 ` | 1  .. 16  |
+| `L Sync Mode` | enum | `Dotted` | 0 Synced, 1 Triplet, 2 Dotted, 3 16th |
+| `L Offset` | number | `0.0 %` | -33 % .. 33 % |
+| `R Time` | number | `375 ms` | 1.00 ms .. 2.50 s |
+| `R Sync` | bool | `On` | `Off` / `On` |
+| `R Synced` | number | `1/8` | 1/64 .. 1 |
+| `R 16th` | number | `3 ` | 1  .. 16  |
+| `R Sync Mode` | enum | `Dotted` | 0 Synced, 1 Triplet, 2 Dotted, 3 16th |
+| `R Offset` | number | `0.0 %` | -33 % .. 33 % |
+| `Link` | bool | `On` | `Off` / `On` |
+| `Repitch` | bool | `On` | `Off` / `On` |
+| `Repitch Smoothing Time` | number | `400 ms` | 10.0 ms .. 1.00 s |
+| `Feedback` | number | `50 %` | 0.0 % .. 150 % |
+| `FB Invert` | bool | `Off` | `Off` / `On` |
+| `Channel Mode` | enum | `Stereo` | 0 Stereo, 1 Ping Pong, 2 Mid/Side |
+| `Input Gain` | number | `0.0 dB` | -40 dB .. 40 dB |
+| `Output` | number | `0.0 dB` | -inf dB .. 12 dB |
+| `Clip Dry` | bool | `Off` | `Off` / `On` |
+| `Gate On` | bool | `Off` | `Off` / `On` |
+| `Gate Thr` | number | `0.0 dB` | -60 dB .. 0.0 dB |
+| `Gate Release` | number | `50.0 ms` | 0.10 ms .. 3.00 s |
+| `Duck On` | bool | `Off` | `Off` / `On` |
+| `Duck Thr` | number | `0.0 dB` | -60 dB .. 0.0 dB |
+| `Duck Release` | number | `100 ms` | 20.0 ms .. 1.50 s |
+| `Filter On` | bool | `On` | `Off` / `On` |
+| `HP Freq` | number | `50.0 Hz` | 20.0 Hz .. 20.0 kHz |
+| `HP Res` | number | `0.00 ` | 0.00  .. 0.30  |
+| `LP Freq` | number | `5.00 kHz` | 20.0 Hz .. 20.0 kHz |
+| `LP Res` | number | `0.00 ` | 0.00  .. 0.30  |
+| `LFO Wave` | enum | `Sine` | 0 Sine, 1 Triangle, 2 Saw Up, 3 Saw Down, 4 Square, 5 Random |
+| `LFO Freq` | number | `2.00 Hz` | 0.01 Hz .. 40.0 Hz |
+| `LFO Sync` | bool | `On` | `Off` / `On` |
+| `LFO Synced` | number | `1/4` | 8 .. 1/64 |
+| `LFO Phase` | number | `90°` | 0.0° .. 180° |
+| `Env Mix` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Dly < Mod` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Flt < Mod` | number | `0.0 %` | 0.0 % .. 100 % |
+| `LFO Mod x4` | bool | `Off` | `Off` / `On` |
+| `Reverb Level` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Reverb Decay` | number | `50 %` | 0.0 % .. 100 % |
+| `Reverb Loc` | enum | `Post` | 0 Pre, 1 Post, 2 Feedback |
+| `Noise On` | bool | `Off` | `Off` / `On` |
+| `Noise Amt` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Noise Mrph` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Wobble On` | bool | `Off` | `Off` / `On` |
+| `Wobble Amt` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Wobble Mrph` | number | `0.0 %` | 0.0 % .. 100 % |
+| `Stereo Width` | number | `100 %` | 0.0 % .. 200 % |
+| `Dry Wet` | number | `70 %` | 0.0 % .. 100 % |
 
 {% endraw %}
