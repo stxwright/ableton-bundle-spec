@@ -188,7 +188,9 @@ A Set containing **Wavetable** or **Echo** triggers a dialog with buttons `Close
 device **plays** (a C3 note on a Wavetable track gives signal on the track meter and the master
 meter, peak ≈ 0.81 with default parameters; its parameters are readable and writable through
 Live's remote API), but Lite does not offer the device in its browser and **deactivates
-saving/exporting** for that Set (`Saving and exporting are currently deactivated.`). Echo shows
+saving/exporting** for that Set (`Saving and exporting are currently deactivated.`). The
+deactivation belongs to the loaded Set, not to its current device list: it persists even after
+deleting the Wavetable device or its whole track (Save As still shows the message). Echo shows
 the same dialog; its behaviour was not audio-tested.
 
 All other device kinds (drift, melodicSampler, drumRack/drumCell, the audio effects, racks) load
