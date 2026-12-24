@@ -184,8 +184,15 @@ A Set containing **Wavetable** or **Echo** triggers a dialog with buttons `Close
 > *This Set contains features that are limited or unavailable in Ableton Live 12 Lite.
 > Details: The following devices cannot be used: Wavetable*
 
-`Continue` loads the Set with the device present but unusable. All other device kinds (drift,
-melodicSampler, drumRack/drumCell, the audio effects, racks) load silently in Lite.
+`Continue` loads the Set with the device present. Measured behaviour in Live 12.4.17 Lite: the
+device **plays** (a C3 note on a Wavetable track gives signal on the track meter and the master
+meter, peak ≈ 0.81 with default parameters; its parameters are readable and writable through
+Live's remote API), but Lite does not offer the device in its browser and **deactivates
+saving/exporting** for that Set (`Saving and exporting are currently deactivated.`). Echo shows
+the same dialog; its behaviour was not audio-tested.
+
+All other device kinds (drift, melodicSampler, drumRack/drumCell, the audio effects, racks) load
+silently in Lite.
 
 ---
 
