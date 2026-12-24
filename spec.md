@@ -661,52 +661,124 @@ drumCell).
 | `autoFilter`, `autoShift`, `autoPan`, `erosion` | effects | - | no reference template; load with `parameters: {}` |
 | `echo` | effect | - | **Lite: feature-limitation dialog**; loads with `parameters: {}` |
 
-### 8.5 `drift` parameter coverage (complete sweep)
+### 8.5 `drift` device parameters (full reference)
 
-All 83 `drift` parameters (50 number, 21 enum, 12 bool) were exercised individually against
-Live 12.4.17:
+All 83 `drift` parameters as stored in a saved Live Set (`.als`) of a fresh default Drift
+(saved with Live 12.4.17 Lite). Parameter names are identical in `Song.abl` and in the `.als`
+XML, except the device on/off switch (`Enabled` in `Song.abl`, `<On>` in `.als`).
 
-* **Type coercion**: each of the 83 was loaded with a wrong-typed value (number → `"x"`,
-  enum → `1`, bool → `"yes"`): every one fails with the typed converter message naming the
-  parameter (`cannot convert to double|string|bool: <name>`). All 12 bools are type-checked
-  (including `Enabled`, whose schema entry has no explicit type).
-* **Integer parameters**: `CyclingEnvelope_SyncedRate`, `Lfo_SyncedRate`, `Global_Transpose`,
-  `Global_PitchBendRange`, `Oscillator1_Transpose`, `Oscillator2_Transpose`,
-  `Global_SerialNumber` are integer-valued: a fractional number (`16.5`, `1.5`) →
-  `Document invariant violation`; an integral float (`16.0`, `1.0`, `12.0`) is accepted.
-  The same holds for other kinds' integer parameters (`melodicSampler.Voice_Transpose`,
-  `drumCell.Voice_Transpose`, `phaser.Notches`, `wavetable.Voice_Global_Transpose`, …);
-  the exception is `redux2.BitDepth` (16.5 loads).
-* **Enum parameters (21)**: unknown strings load (all 21 tried with `"Bogus"`). Live's
-  own option lists (read back through its remote API) match the schema for the 7 enums Live exposes:
-  `Filter_Type` (`LP Type`), `Global_Envelope2Mode` (`Env 2 Cyc On`), `Lfo_Mode`
-  (`LFO Mode`), `CyclingEnvelope_Mode` (`Cyc Env Mode`), `Lfo_Shape` (`LFO Wave`),
-  `Oscillator1_Type` (`Osc 1 Wave`), `Oscillator2_Type` (`Osc 2 Wave`). Differences:
-  Live's `Lfo_Shape` list has a 9th option **`Linear Env`**, and the display order of
-  `CyclingEnvelope_Mode`/`Lfo_Mode`
-  is `Freq, Time, Ratio, Sync` and `Global_Envelope2Mode` is `Env, Cyc` (order only;
-  Song.abl stores the option string).
-  * Fallback for an unknown string (read back): `CyclingEnvelope_Mode` → `Freq`,
-    `Filter_Type` → `I`, `Global_Envelope2Mode` → `Env`, `Lfo_Mode` → `Freq`,
-    `Oscillator1_Type` → `Saw`, `Oscillator2_Type` → `Sine`, `Lfo_Shape` → `Sine`.
-    (Not a uniform "first option": `Oscillator1_Type` falls back to `Saw`.)
-  * `CyclingEnvelope_SyncedRate` / `Lfo_SyncedRate` are numbers (sync choice 0..21) in
-    Song.abl, not enums.
-* **Live exposure**: Live's remote-script API exposes 66 of the 83 drift parameters
-  (48 continuous + 18 quantized). 17 are in Song.abl but not exposed as Live parameters:
-  the 14 modulation-source/target/voice enums (`Filter_ModSource1/2`, `Lfo_ModSource`,
-  `ModulationMatrix_Source1-3`, `ModulationMatrix_Target1-3`,
-  `Oscillator1_ShapeModSource`, `PitchModulation_Source1/2`, `Global_VoiceCount`,
-  `Global_VoiceMode`), the bool `Global_HiQuality`, and the numbers
-  `Global_PitchBendRange`, `Global_SerialNumber` (changing only such a parameter changes no
-  exposed Live parameter). They still load and are type-checked.
-* **Clamping**: all 48 exposed numeric parameters were loaded at default ± 1e6 and read
-  back: every one comes back inside `[min, max]` of the Live parameter and at the bound
-  in at least one direction (45 move up, 48 move down; `LP Freq`, `LFO Amount`, `Volume`
-  sit at max already at default so the up-shift stays at max).
-* Bools: 11 exposed (`Device On`, `Osc 1/2 Flt On`, `Noise Flt On`, `LFO Retrig On`,
-  `Osc 1/2 On`, `Noise On`, `Osc Retrig On`, `Legato On`, `Note Pitch Bend On`) and
-  `Global_HiQuality` (not exposed); a wrong type → `cannot convert to bool: <name>`.
+* **Type**: `number` (`(int)` = integer-valued, section 8.2), `bool`, `enum`.
+* **Default**: the value of the untouched device in `Song.abl` notation; for enums the `.als`
+  index of the default value is shown in brackets.
+* **Range**: Live's `MidiControllerRange` from the `.als` (`min .. max`, Live's internal units:
+  Hz, seconds, semitones, dB, normalised 0..1, ...). These ranges are authoritative; the
+  parameter schema differs in a few places (envelope attack/decay/release reach 60 s, not
+  20 s; `Filter_Resonance` max 1.01; `Filter_HiPassFrequency` 10..20480 Hz; mixer gains and
+  noise level max 1.995).
+* **Enum options** are listed in **Live's internal index order** (`0`, `1`, ... followed by the
+  option string). A `.als` file stores that integer index; `Song.abl` stores the option string.
+  All source dropdowns (`Filter_ModSource1/2`, `Lfo_ModSource`, `Oscillator1_ShapeModSource`,
+  `PitchModulation_Source1/2`, `ModulationMatrix_Source1-3`) share one 8-value list
+  (`0 Env 1 ... 7 Slide`), and the three `ModulationMatrix_Target*` dropdowns share one
+  12-value list (`0 None ... 11 Main Volume`). The option lists in the schema files are
+  incomplete for several of these. Unknown option
+  strings load and fall back to a default choice (e.g. `Filter_Type` → `I`,
+  `Oscillator2_Type` → `Sine`, `Oscillator1_Type` → `Saw`, `Lfo_Mode` → `Freq`).
+* **Live API**: the parameter name reported by Live's remote-script API. Those 66 parameters are
+  automatable (`AutomationTarget` in `.als`; all 48 numeric ones also have a `ModulationTarget`)
+  and can be targeted by a clip-envelope `parameterId` (section 6.3). The 17 parameters marked
+  `-` are stored as plain `<Name Value="..."/>` settings in `.als` and are not exposed through
+  Live's Python/remote API: 14 enums (modulation sources/targets, voice mode/count), the numbers
+  `Global_PitchBendRange` and `Global_SerialNumber`, and the bool `Global_HiQuality`.
+* Verification: every one of the 83 parameters was also loaded with a wrong-typed value (typed
+  converter error naming the parameter), all 21 enums with an unknown string, and the exposed
+  numeric parameters at default ± 1e6 (all clamp to the bounds).
+
+| Parameter | Type | Default | Range / options | Live API |
+|---|---|---|---|---|
+| `Enabled` | bool | `true` | `false` / `true` | `Device On` |
+| `Filter_Frequency` | number | `20000` | 20 .. 20000 | `LP Freq` |
+| `Filter_Resonance` | number | `0` | 0 .. 1.01 | `LP Res` |
+| `Filter_Type` | enum | `I` (0) | 0 I, 1 II | `LP Type` |
+| `Filter_HiPassFrequency` | number | `10` | 9.999999 .. 20480 | `HP Freq` |
+| `Filter_Tracking` | number | `0.5` | 0 .. 1 | `Key > LPF` |
+| `Filter_ModAmount1` | number | `0.1921613` | -1 .. 1 | `LP Mod Amt 1` |
+| `Filter_ModAmount2` | number | `0.05647575` | -1 .. 1 | `LP Mod Amt 2` |
+| `Filter_ModSource1` | enum | `Env 2 / Cyc` (1) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `Filter_ModSource2` | enum | `Pressure` (6) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `Filter_OscillatorThrough1` | bool | `true` | `false` / `true` | `Osc 1 Flt On` |
+| `Filter_OscillatorThrough2` | bool | `true` | `false` / `true` | `Osc 2 Flt On` |
+| `Filter_NoiseThrough` | bool | `false` | `false` / `true` | `Noise Flt On` |
+| `Lfo_Mode` | enum | `Ratio` (2) | 0 Freq, 1 Time, 2 Ratio, 3 Sync | `LFO Mode` |
+| `Lfo_Rate` | number | `4.194661` | 0.17 .. 1700 | `LFO Freq` |
+| `Lfo_Ratio` | number | `3.5` | 0.25 .. 16 | `LFO Ratio` |
+| `Lfo_Time` | number | `1` | 0.1 .. 60 | `LFO Time` |
+| `Lfo_SyncedRate` | number (int) | `15` | 0 .. 21 | `LFO Synced` |
+| `Lfo_Amount` | number | `1` | 0 .. 1 | `LFO Amount` |
+| `Lfo_Shape` | enum | `Sine` (0) | 0 Sine, 1 Triangle, 2 Saw Up, 3 Saw Down, 4 Square, 5 Sample & Hold, 6 Wander, 7 Linear Env, 8 Exponential Env | `LFO Wave` |
+| `Lfo_ModSource` | enum | `Env 2 / Cyc` (1) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `Lfo_ModAmount` | number | `0` | -1 .. 1 | `LFO Mod Amt` |
+| `Lfo_Retrigger` | bool | `false` | `false` / `true` | `LFO Retrig On` |
+| `Oscillator1_Type` | enum | `Shark Tooth` (2) | 0 Sine, 1 Triangle, 2 Shark Tooth, 3 Saturated, 4 Saw, 5 Pulse, 6 Rectangle | `Osc 1 Wave` |
+| `Oscillator1_Shape` | number | `0.7063492` | 0 .. 1 | `Osc 1 Shape` |
+| `Oscillator1_Transpose` | number (int) | `0` | -2 .. 3 | `Osc 1 Oct` |
+| `Oscillator1_ShapeModSource` | enum | `LFO` (2) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `Oscillator1_ShapeMod` | number | `0.7460318` | -1 .. 1 | `Osc 1 Shape Mod Amt` |
+| `Oscillator2_Type` | enum | `Saturated` (2) | 0 Sine, 1 Triangle, 2 Saturated, 3 Saw, 4 Rectangle | `Osc 2 Wave` |
+| `Oscillator2_Detune` | number | `-5` | -7 .. 7 | `Osc 2 Detune` |
+| `Oscillator2_Transpose` | number (int) | `0` | -3 .. 2 | `Osc 2 Oct` |
+| `PitchModulation_Source1` | enum | `Env 2 / Cyc` (1) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `PitchModulation_Source2` | enum | `LFO` (2) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `PitchModulation_Amount1` | number | `-0.004952815` | -1 .. 1 | `Pitch Mod Amt 1` |
+| `PitchModulation_Amount2` | number | `0` | -1 .. 1 | `Pitch Mod Amt 2` |
+| `Mixer_OscillatorGain1` | number | `0.5000001` | 0 .. 1.995268 | `Osc 1 Gain` |
+| `Mixer_OscillatorGain2` | number | `0.3730159` | 0 .. 1.995268 | `Osc 2 Gain` |
+| `Mixer_OscillatorOn1` | bool | `true` | `false` / `true` | `Osc 1 On` |
+| `Mixer_OscillatorOn2` | bool | `true` | `false` / `true` | `Osc 2 On` |
+| `Mixer_NoiseLevel` | number | `0` | 0 .. 1.995268 | `Noise Gain` |
+| `Mixer_NoiseOn` | bool | `false` | `false` / `true` | `Noise On` |
+| `Envelope1_Attack` | number | `0.0009999997` | 0 .. 60 | `Env 1 Attack` |
+| `Envelope1_Decay` | number | `0.9606912` | 0.005 .. 60 | `Env 1 Decay` |
+| `Envelope1_Release` | number | `0.6` | 0.01 .. 60 | `Env 1 Release` |
+| `Envelope1_Sustain` | number | `0.6984127` | 0 .. 1 | `Env 1 Sustain` |
+| `Envelope2_Attack` | number | `0.2777416` | 0 .. 60 | `Env 2 Attack` |
+| `Envelope2_Decay` | number | `7.909919` | 0.005 .. 60 | `Env 2 Decay` |
+| `Envelope2_Release` | number | `1.884688` | 0.01 .. 60 | `Env 2 Release` |
+| `Envelope2_Sustain` | number | `0` | 0 .. 1 | `Env 2 Sustain` |
+| `CyclingEnvelope_Mode` | enum | `Freq` (0) | 0 Freq, 1 Time, 2 Ratio, 3 Sync | `Cyc Env Mode` |
+| `CyclingEnvelope_Rate` | number | `4.999999` | 0.17 .. 1700 | `Cyc Env Rate` |
+| `CyclingEnvelope_Ratio` | number | `1` | 0.25 .. 16 | `Cyc Env Ratio` |
+| `CyclingEnvelope_Time` | number | `1` | 0.1 .. 60 | `Cyc Env Time` |
+| `CyclingEnvelope_SyncedRate` | number (int) | `15` | 0 .. 21 | `Cyc Env Synced` |
+| `CyclingEnvelope_MidPoint` | number | `0.5` | 0 .. 1 | `Cyc Env Tilt` |
+| `CyclingEnvelope_Hold` | number | `0` | 0 .. 1 | `Cyc Env Hold` |
+| `ModulationMatrix_Source1` | enum | `Pressure` (6) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `ModulationMatrix_Source2` | enum | `Env 2 / Cyc` (1) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `ModulationMatrix_Source3` | enum | `LFO` (2) | 0 Env 1, 1 Env 2 / Cyc, 2 LFO, 3 Key, 4 Velocity, 5 Modwheel, 6 Pressure, 7 Slide | - |
+| `ModulationMatrix_Amount1` | number | `0.2269818` | -1 .. 1 | `Mod Matrix Amt 1` |
+| `ModulationMatrix_Amount2` | number | `0` | -1 .. 1 | `Mod Matrix Amt 2` |
+| `ModulationMatrix_Amount3` | number | `0` | -1 .. 1 | `Mod Matrix Amt 3` |
+| `ModulationMatrix_Target1` | enum | `HP Frequency` (8) | 0 None, 1 Osc 1 Gain, 2 Osc 1 Shape, 3 Osc 2 Gain, 4 Osc 2 Detune, 5 Noise Gain, 6 LP Frequency, 7 LP Resonance, 8 HP Frequency, 9 LFO Rate, 10 Cyc Env Rate, 11 Main Volume | - |
+| `ModulationMatrix_Target2` | enum | `None` (0) | 0 None, 1 Osc 1 Gain, 2 Osc 1 Shape, 3 Osc 2 Gain, 4 Osc 2 Detune, 5 Noise Gain, 6 LP Frequency, 7 LP Resonance, 8 HP Frequency, 9 LFO Rate, 10 Cyc Env Rate, 11 Main Volume | - |
+| `ModulationMatrix_Target3` | enum | `None` (0) | 0 None, 1 Osc 1 Gain, 2 Osc 1 Shape, 3 Osc 2 Gain, 4 Osc 2 Detune, 5 Noise Gain, 6 LP Frequency, 7 LP Resonance, 8 HP Frequency, 9 LFO Rate, 10 Cyc Env Rate, 11 Main Volume | - |
+| `Global_VolVelMod` | number | `0.5` | 0 .. 1 | `Vel > Vol` |
+| `Global_ResetOscillatorPhase` | bool | `false` | `false` / `true` | `Osc Retrig On` |
+| `Global_Envelope2Mode` | enum | `Env` (0) | 0 Env, 1 Cyc | `Env 2 Cyc On` |
+| `Global_VoiceMode` | enum | `Stereo` (2) | 0 Poly, 1 Mono, 2 Stereo, 3 Unison | - |
+| `Global_PolyVoiceDepth` | number | `0.8015873` | 0 .. 1 | `Poly Voice Depth` |
+| `Global_StereoVoiceDepth` | number | `0.7` | 0 .. 1 | `Spread` |
+| `Global_UnisonVoiceDepth` | number | `0.8015873` | 0 .. 1 | `Thickness` |
+| `Global_MonoVoiceDepth` | number | `0.8015873` | 0 .. 1 | `Strength` |
+| `Global_PitchBendRange` | number (int) | `7` | 0 .. 12 | - |
+| `Global_SerialNumber` | number (int) | `0` | 0 .. 8388607 | - |
+| `Global_DriftDepth` | number | `0.07249999` | 0 .. 1 | `Drift` |
+| `Global_VoiceCount` | enum | `8` (1) | 0 4, 1 8 | - |
+| `Global_Legato` | bool | `false` | `false` / `true` | `Legato On` |
+| `Global_NotePitchBend` | bool | `true` | `false` / `true` | `Note Pitch Bend On` |
+| `Global_Glide` | number | `0` | 0 .. 2 | `Glide Time` |
+| `Global_Volume` | number | `1` | 0 .. 1 | `Volume` |
+| `Global_Transpose` | number (int) | `0` | -48 .. 48 | `Transpose` |
+| `Global_HiQuality` | bool | `false` | `false` / `true` | - |
 
 ---
 
@@ -814,11 +886,14 @@ sections above):
 7. ~~**Parameter clamping**~~ Measured for 151 numeric parameters of drift, saturator, reverb,
    delay, compressor, melodicSampler: clamped to the bound;
    11 parameters are not driven by Song.abl at all; melodicSampler resonance clamps at 0.9.
-8. ~~**`drift` parameter coverage**~~ Complete sweep (section 8.5): all 83 parameters
-   individually type-checked; integer parameters reject fractions (`Document invariant
-   violation`, also across other kinds); enum option lists and unknown-string fallbacks read
-   back from Live (`Lfo_Shape` has the additional `Linear Env` option); 66 parameters exposed
-   by Live (48 clamped both directions), 17 Song.abl-only.
+8. ~~**`drift` parameter coverage**~~ Complete reference (section 8.5): all 83 parameters
+   individually type-checked; a fresh default Drift saved by Live as an `.als` project supplies
+   the authoritative ranges and defaults; integer parameters reject fractions (`Document
+   invariant violation`, also across other kinds); enum option index orders established by
+   round-tripping every option through saved `.als` projects, which completed the incomplete
+   schema option lists (sources: 8 values, Mod Matrix targets: 12 values); 66 parameters
+   exposed by Live (48 clamped both directions), 17 Song.abl-only simple settings (`<On>` in
+   `.als` for `Enabled`).
 
 Still open / not verifiable locally:
 
